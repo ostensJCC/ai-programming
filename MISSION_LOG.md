@@ -1,9 +1,9 @@
 # Mission Log — LLM Final Project
 
-**Student Name:** [Your Name]
-**GitHub Username:** [your-username]
-**Repository:** https://github.com/your-username/ai-programming
-**Semester:** [Semester/Year]
+**Student Name:** Nicholas Oste
+**GitHub Username:** ostensJCC
+**Repository:** https://github.com/ostensJCC/ai-programming
+**Semester:** 2026
 
 ---
 
@@ -23,11 +23,11 @@ For each mission, you must provide:
 
 ## Mission 01 · Find the Signal
 
-**Date completed:** [Date]
-**Checkpoint passed:** [Yes / No]
+**Date completed:** 12/14/2026
+**Checkpoint passed:** Yes
 
 ### Checkpoint Evidence
-[Paste the checkpoint output here, or describe your screenshot]
+Mission 1 passed.
 
 
 ### Experiment
