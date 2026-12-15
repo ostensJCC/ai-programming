@@ -319,7 +319,7 @@ Saved checkpoint keys: ['model_state_dict', 'model_config', 'stoi', 'itos', 'his
 ### Final Experiment
 
 **What I did:**
-Generated text from three models using the same prompt (`"ROMEO:\n"`), sampling settings
+Generated text from three models using the same prompt ("ROMEO:\n"), sampling settings
 
 **The three outputs:**
 
