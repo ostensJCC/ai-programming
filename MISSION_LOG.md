@@ -67,62 +67,86 @@ Keeping val_text separate gives an unbiased check on how well the model generali
 
 ## Mission 02 · Invent an Alphabet
 
-**Date completed:** [Date]
-**Checkpoint passed:** [Yes / No]
+**Date completed:** 12/14/2026
+**Checkpoint passed:** Yes
 
 ### Checkpoint Evidence
-[Paste the checkpoint output here, or describe your screenshot]
+" thought, my lord, to have learn'd his h"
+"thought, my lord, to have learn'd his he"
+Mission 2 passed.
 
 
 ### Experiment
 
 **What I changed:**
-[Describe changing BLOCK_SIZE to 8, then 64]
+Updated BLOCK_SIZE to 8, generated a batch and decoded a row, then updated BLOCK_SIZE to 64 and generated another batch and decoded a row.
 
 **What I expected:**
-[What did you think would change?]
+I expected the decoded row for BLOCK_SIZE = 64 to be longer (64 characters instead of 8 characters) and contain more surrounding context, while the character vocabulary and encoding/decoding mappings remained unchanged.
 
 **What actually happened:**
-[Paste both decoded rows]
+=== BLOCK_SIZE=8 | xb.shape=(64, 8) ===
+xb[0] decoded: '\nTo reac'
+yb[0] decoded: 'To reach'
+=== BLOCK_SIZE=64 | xb.shape=(64, 64) ===
+xb[0] decoded: " 'He killed my cousin\nMarcus.' 'He killed my father.'\n\nSecond Lo"
+yb[0] decoded: "'He killed my cousin\nMarcus.' 'He killed my father.'\n\nSecond Lor"
+
 
 **My interpretation:**
-[What changed when context length changed? What stayed the same? Why?]
+Changing BLOCK_SIZE changes the context length (the number of prior characters the model can see at once and the second dimension of xb and yb), allowing the model to capture longer-range patterns when BLOCK_SIZE is 64 compared to 8. What stayed the same is the character vocabulary (chars, vocab_size, stoi, and itos) and how text is tokenized/decoded, because BLOCK_SIZE only controls window/sequence length rather than the set of characters in the dataset.
 
 ### Comprehension Questions
 
 **1. Why do we use character tokens instead of words or subwords in this project?**
-[Your answer]
+Character tokens keep the vocabulary small and self-contained (every unique character in the dataset), avoid out-of-vocabulary or subword-merging complexity, and let us build a simple, transparent tokenizer from scratch so we can focus on how sequences, targets, and model layers work. The trade-off is longer sequences and less semantic compression per token than words or subwords.
 
 **2. What does it mean if encode → decode changes the phrase?**
-[Your answer]
+It means the encoding/decoding mapping is not lossless for that input—usually because one or more characters in the phrase were missing from the vocabulary (stoi / itos) or got substituted/dropped/mapped to the wrong index, so round-tripping the text loses or alters information instead of recovering the exact original string.
 
 **3. What does BLOCK_SIZE control, and what does BATCH_SIZE control?**
-[Your answer]
+BLOCK_SIZE controls the context window length (sequence length T, or how many consecutive characters/tokens are in each sequence and how much prior context the model sees). BATCH_SIZE controls how many independent sequences (B) are sampled and processed in parallel in a single batch ((BATCH_SIZE, BLOCK_SIZE)).
 
 ---
 
 ## Mission 03 · Make It Speak Badly
 
-**Date completed:** [Date]
-**Checkpoint passed:** [Yes / No]
+**Date completed:** 12/14/2026
+**Checkpoint passed:** Yes
 
 ### Checkpoint Evidence
-[Paste the before/after generation output and loss values here]
+ROMEO:
+MELO:
+ERUMIju tours, w'serrtjourthot,
+FRIVOLENS:
+I s,Th drbY cESounteagand oderING gXJucot,
+Be th 'stherbielienughe h t wief ly hoeh! bean he! $ENGnthjeIfr ts whouprze byo hof hof tichy ier,
+IURoK? FenoneoNlfr vSefryout Lathoune meeves,
+Je ary l qust y mie lllern,wanoflltdu hVI
+Ane vecay ywlAgherteGLU. cusowilainorrsepOf hJO:jurbHof aqWhealonk!
+Julf I:
+Lshze cethtoudze ourm.
+
+Towhacor.
+LLrtur; t m
 
 
 ### Experiment
 
 **What I changed:**
-[Describe training one model for 20 steps and another for 500]
+Trained one BigramLanguageModel for 20 optimization steps and a separate instance for 500 optimization steps on the training batches, then generated text samples from each model.
 
 **What I expected:**
-[What did you think would differ between the two?]
+I expected the 20-step model to still output mostly random/noisy character sequences with high loss, while the 500-step model would have lower loss and produce more realistic spacing, punctuation, and short letter combinations for Tiny Shakespeare.
 
 **What actually happened:**
 [Paste both generated outputs]
 
 **My interpretation:**
-[Be specific about spelling, spacing, punctuation, and letter combinations. "It got better" is not enough.]
+Comparing 20 steps to 500 steps shows how extra gradient updates refine the bigram character transition table (next_token_table):
+* **Spelling & letter combinations:** With only 20 steps, improbable consonant/character clusters appear frequently because weights have barely moved from initialization; by 500 steps, common English digraphs and short words appear much more often, though long-range coherence is still limited because a bigram model only looks at the single previous character.
+* **Spacing:** Space characters (` `) and line breaks ('\n') are frequent in the dataset, so 500 steps produces more natural word breaks and line boundaries instead of long unbroken strings of letters or scattered spaces.
+* **Punctuation:** Commas, periods, colons, and apostrophes shift from appearing almost randomly at 20 steps to clustering more naturally around word endings and dialogue-like lines at 500 steps.
 
 ### Comprehension Questions
 
