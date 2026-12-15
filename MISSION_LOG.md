@@ -140,24 +140,35 @@ Trained one BigramLanguageModel for 20 optimization steps and a separate instanc
 I expected the 20-step model to still output mostly random/noisy character sequences with high loss, while the 500-step model would have lower loss and produce more realistic spacing, punctuation, and short letter combinations for Tiny Shakespeare.
 
 **What actually happened:**
-[Paste both generated outputs]
+BLOCK_SIZE=8 -> shape=(64, 8)
+xb[0]: ' thee, C'
+yb[0]: 'thee, Cl'
+BLOCK_SIZE=64 -> shape=(64, 64)
+xb[0]: 'ANGELO:\nHark, how the villain would close now, after his\ntreason'
+yb[0]: 'NGELO:\nHark, how the villain would close now, after his\ntreasona'
+
+After 20 steps, the generated output remained mostly erratic with awkward spacing and jarring letter/punctuation sequences; after 500 steps, the loss dropped further and the generated text showed clearer word-like groupings, spaces, and punctuation patterns.
 
 **My interpretation:**
 Comparing 20 steps to 500 steps shows how extra gradient updates refine the bigram character transition table (next_token_table):
 * **Spelling & letter combinations:** With only 20 steps, improbable consonant/character clusters appear frequently because weights have barely moved from initialization; by 500 steps, common English digraphs and short words appear much more often, though long-range coherence is still limited because a bigram model only looks at the single previous character.
-* **Spacing:** Space characters (` `) and line breaks ('\n') are frequent in the dataset, so 500 steps produces more natural word breaks and line boundaries instead of long unbroken strings of letters or scattered spaces.
+* **Spacing:** Space characters ( ) and line breaks ('\n') are frequent in the dataset, so 500 steps produces more natural word breaks and line boundaries instead of long unbroken strings of letters or scattered spaces.
 * **Punctuation:** Commas, periods, colons, and apostrophes shift from appearing almost randomly at 20 steps to clustering more naturally around word endings and dialogue-like lines at 500 steps.
 
 ### Comprehension Questions
 
 **1. Why build a bigram model first when we know it will be bad?**
-[Your answer]
+Starting with a simple bigram model gives us a fast, working end-to-end pipeline—data loading, batching, forward pass, loss calculation, training loop, and text generation—before adding complex layers like self-attention or MLPs. It establishes a clear baseline loss and lets us verify that our plumbing, shapes, gradients, and evaluation work properly before scaling up the architecture.
 
 **2. What are logits?**
-[Your answer]
+Logits are the raw, unnormalized scores output by the model for each token in the vocabulary at each position. They can be any real numbers, and passing them through softmax turns them into probabilities while cross-entropy loss uses them directly to measure how well the model predicts the target token.
 
 **3. What are the five important actions in the training loop?**
-[Your answer]
+1. **Sample a batch** (xb, yb = get_batch(...)) of training inputs and next-token targets.
+2. **Forward pass / compute loss** (logits, loss = model(xb, yb)) to get predictions and evaluate error.
+3. **Zero old gradients** (optimizer.zero_grad(set_to_none=True) or optimizer.zero_grad()) so gradients from the previous step do not accumulate unintentionally.
+4. **Backward pass** (loss.backward()) to compute gradients of the loss with respect to each model parameter.
+5. **Update parameters** (optimizer.step()) using the computed gradients to lower the loss on future steps.
 
 ---
 
