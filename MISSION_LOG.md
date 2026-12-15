@@ -3,7 +3,7 @@
 **Student Name:** Nicholas Oste
 **GitHub Username:** ostensJCC
 **Repository:** https://github.com/ostensJCC/ai-programming
-**Semester:** 2026
+**Semester:** Fall 2026
 
 ---
 
@@ -261,87 +261,127 @@ Applying the mask (float("-inf")) before softmax turns future positions into 0.0
 
 ## Mission 06 · Assemble the Transformer
 
-**Date completed:** [Date]
-**Checkpoint passed:** [Yes / No]
+**Date completed:** 12/15/2026
+**Checkpoint passed:** Yes
 
 ### Checkpoint Evidence
-[Paste the logits shape, loss value, and parameter count here]
+Layers: 1 | Total params: 223,041 | Blocks params: 197,888
+Layers: 2 | Total params: 420,929 | Blocks params: 395,776
+Layers: 4 | Total params: 816,705 | Blocks params: 791,552
 
 
 ### Experiment
 
 **What I changed:**
-[Describe printing parameter counts for one, two, and four layers]
+Instantiated GPTLanguageModel without training across num_layers values of 1, 2, and 4 (keeping vocab_size, block_size, n_embd=128, num_heads=4, and dropout=0.15 fixed) and printed the parameter counts for each depth.
 
 **What I expected:**
-[Which parts did you think would grow with depth?]
+I expected the total parameter count to increase linearly with `num_layers` because each added `TransformerBlock` brings its own `MultiHeadAttention` projections, `FeedForward` network, and `LayerNorm` parameters, while the token embeddings, positional embeddings, final layer norm, and vocabulary output head stay constant.
 
 **What actually happened:**
-[Paste the parameter counts for each layer count]
+Layers: 1 | Total params: 223,041 | Blocks params: 197,888
+Layers: 2 | Total params: 420,929 | Blocks params: 395,776
+Layers: 4 | Total params: 816,705 | Blocks params: 791,552
 
 **My interpretation:**
-[Which parts grow with depth? Which model will train more slowly and why?]
+Only the stacked TransformerBlock layers (blocks) grow with depth—specifically each block's attention Q/K/V and output projection weights, feed-forward linear layers (n_embd -> 4 * n_embd -> n_embd), and layer norm parameters, whereas embeddings and the output head (lm_head) do not scale with layer count. The 4-layer model will train more slowly than the 1- and 2-layer models because every training step must run sequentially through four blocks instead of one or two, increasing compute work, activation memory stored for backpropagation, and per-step time.
 
 ### Comprehension Questions
 
 **1. Why does one attention head need multiple heads (multi-head attention)?**
-[Your answer]
+A single attention head computes one set of query/key/value projections and one weighted average per position, which forces it to compress all relationships into a single pattern at a time. Running multiple heads in parallel lets different heads attend to different positions, sub-spaces, or patterns simultaneously before concatenating and projecting them back to n_embd.
 
 **2. What is the role of the feed-forward layer compared to attention?**
-[Your answer]
+Attention communicates across positions—letting each token gather information from earlier tokens in the sequence—whereas the feed-forward layer (Linear -> GELU -> Linear) processes each position independently, applying a non-linear transformation to transform and enrich the features gathered at that position.
 
 **3. What is the purpose of residual connections?**
-[Your answer]
+Residual connections (x + sublayer(...)) let each block contribute an update without wiping out the existing representation x, preserving information across layers and creating direct gradient pathways during backpropagation so deeper networks train more reliably.
 
 ---
 
 ## Mission 07 · Bring It to Life
 
-**Date completed:** [Date]
-**Final checkpoint passed:** [Yes / No]
+**Date completed:** 12/15/206
+**Final checkpoint passed:** Yes
 
 ### Final Checkpoint Verification
 
-- [ ] Training and validation losses are finite
-- [ ] Both improve during at least part of training
-- [ ] The model generates without exceeding the context window
-- [ ] Low and high temperatures produce visibly different samples
-- [ ] The checkpoint saves successfully
-- [ ] I can explain why this is a base model, not a chatbot
+- [x] Training and validation losses are finite
+- [x] Both improve during at least part of training
+- [x] The model generates without exceeding the context window
+- [x] Low and high temperatures produce visibly different samples
+- [x] The checkpoint saves successfully
+- [x] I can explain why this is a base model, not a chatbot
 
 ### Checkpoint Evidence
-[Paste loss values, sample outputs, and temperature comparisons here]
+Saved checkpoint keys: ['model_state_dict', 'model_config', 'stoi', 'itos', 'history']
 
 ### Final Experiment
 
 **What I did:**
-[Describe generating from random weights, trained bigram, and trained Transformer using the same prompt]
+Generated text from three models using the same prompt (`"ROMEO:\n"`), sampling settings
 
 **The three outputs:**
 
 **1. Random Transformer weights:**
-[Paste output]
+ROMEO:
+d
+3u CCHRJSXbzD-'WnZygFl'uYrUd XRaaSqDCUkbN:Uc$JXPuhY3qKmXIP-$YSAxKlG,OUCsCgMjw$Tj$YqCgomUPw&UCPJzWwLTCEy;iq?CTJiJTd$PlaVHm&Bg!CwimjNpy
+nXYimYjmUajDH;gurlZjOUZgwsHmxim:gTq;jmH CUijnNBdxiCTmQOObwuOoExiceaB:D,qxmVw:z,a;gqZDUjzLV?sxmdHBxj?U;E?lm;BDDmdLVix
 
 **2. Trained bigram model:**
-[Paste output]
+ROMEO:
+I
+O: asaRENINDUp, te ot'lared tharnd he, preckJUue yZPeme o-cY33xKpapinisers we buroreanotsthelu.Whacoit;
+IKe e
+Wed tlat mang yofowhes
+
+
+Thind.
+UCENGFour that ghe mt machan fHe.
+BUN d iere,
+T:
+Whore cense wince m3Harouss t angstmitorethj'? m; hy?
+
+
+I
 
 **3. Trained Transformer:**
-[Paste output]
+ROMEO:
+I, that for ank me my to a modith;
+Work, precke, ane the go-cond thap will.
 
+KING Yorgan,
+The must I wit inde eve dim at mang your thy
+belt anesan to urb hat gre me mach not shair he is will wurove canse wilt weard gain-to e?
+
+Fir ment ERDUMERD:
+And
 
 **My comparison:**
-[Compare spelling, punctuation, structure, consistency, and repetition across the three stages. What does this three-stage comparison tell the story of?]
+Spelling & words: The random Transformer produces pure character/symbol soup (CCHRJSXbzD, $, &, ?, ;) with no real words. The trained bigram model improves slightly on spacing and short character pairs/fragments (he, we, that, the), but still produces mostly garbled strings (asaRENINDUp, UCENGFour, angstmitorethj'). The trained Transformer produces many recognizable English and Shakespeare-style words (that, for, me, my, to, a, will, The, must, I, your, thy, he, is, wilt, And), though it still invents or garbles words (modith, precke, go-cond, wurove, ERDUMERD) because training ran for 1,500 steps on a compact character model.
+
+Punctuation & structure: The random model scatters punctuation and symbols arbitrarily. The bigram model starts showing occasional line breaks, commas, colons (O:, T:), and sentence-like endings, but lacks consistent script structure. The trained Transformer clearly adopts play/dialogue formatting—uppercase speaker/character headings (ROMEO:, KING Yorgan, Fir ment ERDUMERD:), stanza/line breaks, commas, semicolons, periods, and a question mark.
+
+Consistency & repetition: None of the models maintain long-range logical or grammatical consistency, which is an important limitation to report honestly for a small character-level model at ~2.05 loss. However, the trained Transformer shows much stronger local and structural consistency (keeping line lengths, verse rhythm, and speaker-line layout) than the bigram model—which jumps abruptly from single letters/fragments to short lines—and vastly outperforms the random baseline.
+
+Story of the repository: This three-stage progression shows how language modeling evolves from random token distributions to local adjacent-character statistics (bigram) and finally to multi-head self-attention and feed-forward layers (TransformerBlock) that capture broader context, formatting, and style—while still showing why longer training, larger capacity, and better tokenization are needed for fully coherent prose.
 
 ### Comprehension Questions
 
 **1. What three questions must training answer? (What proves training worked?)**
-[Your answer]
+Training proves it worked by showing:
+- **Loss decreases on both splits:** Both training loss and validation loss drop significantly from the initial random loss without validation loss climbing sharply upward while training loss falls.
+  
+- **Generalization holds on unseen data:** Validation loss improves on held-out text rather than just memorizing the training batch.
+
+- **Generated samples improve qualitatively:** Sampling from the trained model produces noticeably better structure, formatting, and character/word patterns than random weights or a simple bigram baseline.
 
 **2. What does temperature change, and what does it not change?**
-[Your answer]
+Temperature scales the logits (logits / temperature) during sampling before softmax: lowering temperature sharpens the probability distribution toward higher-probability tokens (more conservative/repetitive), while raising temperature flattens it to make less likely tokens more probable (more diverse/erratic). It does not change the model's learned weights or next-token prediction logic.
 
 **3. Why is this a base model, not a chatbot?**
-[Your answer]
+It is trained purely with causal next-token prediction on raw text (such as a play/script corpus) to continue whatever text prefix it is given—like "ROMEO:\n"—rather than being fine-tuned on user instructions, multi-turn assistant conversations, or safety/alignment preferences.
 
 ---
 
@@ -349,12 +389,12 @@ Applying the mask (float("-inf")) before softmax turns future positions into 0.0
 
 Before submitting, confirm:
 
-- [ ] All seven mission sections complete
-- [ ] Every mission has checkpoint evidence
-- [ ] Every mission has a documented experiment with interpretation
-- [ ] Every mission has all three questions answered in my own words
-- [ ] This file is committed and pushed to GitHub
-- [ ] No secrets or tokens appear anywhere in this file
+- [x] All seven mission sections complete
+- [x] Every mission has checkpoint evidence
+- [x] Every mission has a documented experiment with interpretation
+- [x] Every mission has all three questions answered in my own words
+- [x] This file is committed and pushed to GitHub
+- [x] No secrets or tokens appear anywhere in this file
 
 ---
 
