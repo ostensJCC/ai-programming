@@ -33,10 +33,10 @@ Mission 1 passed.
 ### Experiment
 
 **What I changed:**
-[Describe what you did for the experiment]
+[Ran the Mission 01 sampling loop across three dataset positions (0.0, 0.5, and 0.9 of len(text)), printing 120 characters per position using repr(...) to inspect the exact raw characters and structure.
 
 **What I expected:**
-[What did you think would happen?]
+I expected each slice to show a short play-script excerpt with visible newlines (`\n`), punctuation, and character dialogue, and to look different across the beginning (`0.0`), middle (`0.5`), and near-end (`0.9`) of the dataset[cite: 1].
 
 **What actually happened:**
 [Paste the three sample outputs and describe what you observed]
@@ -47,13 +47,13 @@ Mission 1 passed.
 ### Comprehension Questions
 
 **1. What is the model's training objective?**
-[Your answer]
+Next-token looks at the next character given a sequence of prior characters, tokens, predict the next character, and token in the sequence by minimizing prediction loss
 
 **2. Which split changes the weights?**
-[Your answer]
+Only the training split is used to compute gradients and update the model's weights during training. 
 
 **3. Why keep validation separate?**
-[Your answer]
+Keeping val_text separate gives an unbiased check on how well the model generalizes unseen text from the same dataset and helps you spot overfitting.
 
 ---
 
