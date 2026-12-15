@@ -1,0 +1,591 @@
+ ISA Design Project Mission Log
+
+**Student Name:** [Your Name]
+**GitHub Username:** [your-username]
+**Repository:** https://github.com/your-username/comp-org
+**Semester:** [Semester/Year]
+
+---
+
+## How to Use This Log
+
+This is a paper-and-pencil design project. You will design a small
+instruction set architecture (ISA) over eight missions, each based on one
+section of the Nandsmith guide:
+
+https://nandsmith.com/learn/design-your-own-instruction-set
+
+You do **not** need to build hardware or write a simulator. You will make
+design decisions, document them, revise them when later missions force you
+to, and prove the result works by hand-assembling and hand-executing a
+program in your own ISA.
+
+Complete one mission at a time, in order. Later missions depend on earlier
+decisions.
+
+**Format:** Tables, diagrams, and short prose answers. Hand-drawn diagrams
+are fine if photographed or embedded clearly.
+
+**Honesty requirement:** If a later mission forces you to change an earlier
+decision, that is not a mistake, that is the project working. Document the
+revision and explain what forced it.
+
+**Reminder:** Commit and push this file to GitHub after every mission.
+
+---
+
+## Grading Criteria
+
+| Criterion | Weight |
+|-----------|--------|
+| All eight missions complete with required tables/diagrams | 30% |
+| Internal consistency (spec, opcodes, and programs agree) | 25% |
+| Justified trade-offs using the guide's vocabulary | 25% |
+| Hand-assembly and hand-execution correctness | 10% |
+| Final reflection quality | 10% |
+
+---
+
+## Design Brief
+
+Your machine is the **M-12**. Unless your instructor assigns you a
+variation, it must satisfy these fixed constraints:
+
+- Fixed **12-bit instruction word**
+- Fixed **12-bit data word** (two's complement signed integers)
+- Between **4 and 8 general-purpose registers**
+- At least **256 words of addressable memory**
+- Must be able to execute these four target programs:
+  1. `max(a, b)` — larger of two values
+  2. `sum_array` — sum of 8 consecutive values in memory
+  3. `countdown` — a loop from 7 down to 0
+  4. `abs_value` — absolute value of a signed number
+
+These four programs are the test suite for every decision you make. If a
+choice makes one of them impossible or absurd, it is the wrong choice.
+
+---
+
+## Resources
+
+| Resource | Link | Used in |
+|---|---|---|
+| Nandsmith ISA guide | https://nandsmith.com/learn/design-your-own-instruction-set | All missions |
+| Nandsmith — MARIE museum | https://nandsmith.com/computers/marie | Optional reference |
+| Nandsmith — LC-3 museum | https://nandsmith.com/computers/lc-3 | Optional reference |
+| Your course notes on ISA, two's complement, assembly | [link or "in class"] | Missions 01, 03, 06 |
+
+---
+
+## Mission 01 · The Contract
+
+**Date completed:** [Date]
+
+### Read First
+
+The opening section of the Nandsmith guide: "What an ISA is (and isn't)."
+
+### Big Idea
+
+An ISA is a promise: "if you put these bits in memory, the machine will do
+this." It says nothing about how the machine is built.
+
+### Deliverables
+
+1. Restate the M-12 design brief in your own words. List every fixed
+   constraint.
+
+2. In one paragraph, explain the difference between an **ISA** and an
+   **implementation**. Give one example of two machines with the same ISA
+   but different implementations.
+
+3. For each target program below, list what the ISA must be able to do:
+
+| Target program | Required capabilities |
+|---|---|
+| max(a, b) | [e.g., comparison, conditional behavior] |
+| sum_array | |
+| countdown | |
+| abs_value | |
+
+### Experiment (Constraint Change)
+
+**What changed:** The M-12 instruction word shrinks from 12 bits to 8 bits.
+
+**What I expected:**
+[What did you think would happen to your design?]
+
+**What actually happened:**
+[Which target programs became harder? Which capabilities no longer fit?]
+
+**What I changed / interpretation:**
+[What does this tell you about why real machines choose their word size?]
+
+### Comprehension Questions
+
+1. Why does the ISA deliberately leave out how the hardware works?
+2. Can two different instruction sets run on the same physical machine? Explain.
+3. What is the most demanding capability in the four target programs, and why?
+
+---
+
+## Mission 02 · Choose Your Operand Style
+
+**Date completed:** [Date]
+
+### Read First
+
+Nandsmith guide, "Decision 1: how many operands?"
+
+### Big Idea
+
+How many things one instruction can name changes instruction count,
+instruction size, and hardware complexity all at once.
+
+### Deliverables
+
+1. Choose one operand style for the M-12:
+
+   - Stack (0 operands)
+   - Accumulator (1 operand)
+   - Two-address (2 operands)
+   - Three-address load/store (3 operands)
+
+2. Show `c = a + b` written in your chosen style.
+
+3. Write the `max(a, b)` target program as a sequence of instructions in
+   your chosen style. Pseudocode is fine, but use your style faithfully.
+
+4. Fill in this table:
+
+| Operand style I chose | Why |
+|---|---|
+| [style] | [justification referencing the 12-bit budget and target programs] |
+
+### Experiment (Constraint Change)
+
+**What changed:** You must now use the **opposite** style (if you chose
+two-address, use three-address; if you chose accumulator, use stack).
+
+**What I expected:**
+[What did you think would get better or worse?]
+
+**What actually happened:**
+[Rewrite `max(a, b)` in the new style and compare instruction counts.]
+
+**My interpretation:**
+[Which style would win if the instruction word were only 8 bits? Why?]
+
+### Comprehension Questions
+
+1. Why do fewer operands mean shorter instructions but more instructions
+   per program?
+2. Why do three-address machines usually separate `load/store` from
+   arithmetic?
+3. Which operand style would make `sum_array` most painful, and why?
+
+---
+
+## Mission 03 · The Encoding Budget
+
+**Date completed:** [Date]
+
+### Read First
+
+Nandsmith guide, "Decision 2: the encoding."
+
+### Big Idea
+
+The instruction word is a fixed budget. Opcode bits, register bits, and
+immediate/address bits all compete for the same 12 positions.
+
+### Deliverables
+
+1. Draw every instruction format your ISA needs. Use a diagram like this
+   and fill in real bit ranges:
+11 10  9  8  7  6  5  4  3  2  1  0
+[ opcode | rd | rs | immediate/address ]
+
+
+2. Fill in your opcode table. Add rows for every operation in your ISA:
+
+| Mnemonic | Operation | Format | Opcode (binary) | Notes |
+|---|---|---|---|---|
+| | | | | |
+
+3. Answer:
+
+a. What is the largest immediate value your format can encode?
+b. How many operations could you support if you removed one register
+   bit? Why did you choose the split you chose?
+c. Did Mission 02's operand decision have to change to fit 12 bits?
+   What changed and why?
+
+### Experiment (Constraint Change)
+
+**What changed:** Your register field grows from 2 bits to 3 bits.
+
+**What I expected:**
+[What did you think would happen to your opcode or immediate budget?]
+
+**What actually happened:**
+[Show the new format and which instruction lost bits.]
+
+**My interpretation:**
+[Why is encoding always a zero-sum trade-off?]
+
+### Comprehension Questions
+
+1. Why do real ISAs use multiple instruction formats instead of one?
+2. What is the advantage of keeping fields in the same bit position in
+every format?
+3. Why would fixed-length instructions be easier to fetch and decode than
+variable-length ones?
+
+---
+
+## Mission 04 · Registers
+
+**Date completed:** [Date]
+
+### Read First
+
+Nandsmith guide, "Decision 3: registers."
+
+### Big Idea
+
+Registers are the fastest storage and the cheapest to name but every
+register bit is one less bit somewhere else.
+
+### Deliverables
+
+1. Fill in your register table:
+
+| Number | Name | Purpose | Special behavior |
+|---|---|---|---|
+| | | | |
+
+2. State how many registers you chose and justify the number against the
+12-bit budget.
+
+3. Decide: do you have a hard-wired zero register? Explain why or why not.
+
+4. Identify every special-purpose register your machine needs (PC, flags,
+stack pointer, link register, etc.) and explain what it does.
+
+### Experiment (Constraint Change)
+
+**What changed:** Your register count drops to 4.
+
+**What I expected:**
+[What did you think would happen to the target programs?]
+
+**What actually happened:**
+[Which program suffered most? What did you have to add or change?]
+
+**My interpretation:**
+[Why do modern CPUs have 16 or 32 registers but not 128?]
+
+### Comprehension Questions
+
+1. Why does "move" become "add with zero" if you have a zero register?
+2. Why must the program counter be accessible to the control-flow
+instructions?
+3. What is the cost of saving many registers during a subroutine call?
+
+---
+
+## Mission 05 · Addressing Modes
+
+**Date completed:** [Date]
+
+### Read First
+
+Nandsmith guide, "Decision 4: addressing modes."
+
+### Big Idea
+
+An instruction has to say where its data lives. The choice of addressing
+modes decides whether arrays are natural or nightmarish.
+
+### Deliverables
+
+1. Choose one or two addressing modes for the M-12 and fill in this table:
+
+| Mode | Syntax example | Effective address calculation | Used for |
+|---|---|---|---|
+| | | | |
+
+2. Show how your ISA accesses element `i` of an array that starts at
+address `base`. Write the relevant instructions for `sum_array`.
+
+3. Justify why you did **not** choose the other modes from the guide.
+
+4. State the rule: what happens if your `sum_array` program must add 8
+values? Is unrolling 8 copies acceptable, or does your ISA support a
+loop over memory? Explain.
+
+### Experiment (Constraint Change)
+
+**What changed:** Your only addressing mode becomes **direct** (the
+address is fixed inside the instruction).
+
+**What I expected:**
+[What did you think would happen to `sum_array`?]
+
+**What actually happened:**
+[Try to write `sum_array` with only direct addressing. What breaks?]
+
+**My interpretation:**
+[Why do load/store ISAs avoid rich addressing modes, and what do they use
+instead?]
+
+### Comprehension Questions
+
+1. What is the difference between immediate and direct addressing?
+2. Why is register-indirect addressing useful for arrays?
+3. Why is PC-relative addressing important for code that can be loaded
+anywhere in memory?
+
+---
+
+## Mission 06 · Control Flow
+
+**Date completed:** [Date]
+
+### Read First
+
+Nandsmith guide, "Decision 5: control flow."
+
+### Big Idea
+
+A machine that cannot decide is a calculator. Branches, loops, and calls
+are what make it a computer.
+
+### Deliverables
+
+1. Choose your branch mechanism:
+
+- Flags set by the ALU, then branch on a flag, or
+- Compare two registers inside the branch instruction, or
+- Something else (describe it precisely).
+
+2. Fill in your control-flow instruction table:
+
+| Mnemonic | Operation | Format | Opcode | Condition |
+|---|---|---|---|---|
+| | | | | |
+
+3. Write the `countdown` target program in your ISA. Show the loop
+structure, the decrement, and the exit condition.
+
+4. If your ISA supports calls, describe how the return address is saved.
+If it does not, explain why the target programs don't require calls.
+
+### Experiment (Constraint Change)
+
+**What changed:** Replace your branch mechanism with the other one (flags
+become register-compare, or the reverse).
+
+**What I expected:**
+[What did you think would get better or worse?]
+
+**What actually happened:**
+[Rewrite one branch from `countdown` in the new mechanism.]
+
+**My interpretation:**
+[Why did MIPS/RISC-V move away from ALU flags?]
+
+### Comprehension Questions
+
+1. Why does a loop require at least one backward branch?
+2. What is the difference between a jump and a branch?
+3. Why is a link register or return-address stack necessary for calls?
+
+---
+
+## Mission 07 · The Assembler
+
+**Date completed:** [Date]
+
+### Read First
+
+Nandsmith guide, "The assembler."
+
+### Big Idea
+
+Text labels and mnemonics are for humans. The assembler is the translator
+that turns them into the bits your ISA promises to interpret.
+
+### Deliverables
+
+1. Define your assembly syntax rules:
+
+| Element | Syntax rule | Example |
+|---|---|---|
+| Instructions | | |
+| Registers | | |
+| Immediates | | |
+| Labels | | |
+| Comments | | |
+
+2. Define any data directives your assembler supports (`.word`, `.byte`,
+etc.) and what they place in memory.
+
+3. Describe your assembler's **two-pass** algorithm:
+
+- Pass 1: what does it record?
+- Pass 2: what does it encode, and how are labels resolved?
+
+4. Write a small assembly program containing a **forward reference** (a
+branch to a label defined later) and show the label resolution step.
+
+### Experiment (Constraint Change)
+
+**What changed:** Your assembler becomes **one-pass**.
+
+**What I expected:**
+[What did you think would break?]
+
+**What actually happened:**
+[Which of your example programs no longer assembles, and why?]
+
+**My interpretation:**
+[What would a one-pass assembler have to do to handle forward references?]
+
+### Comprehension Questions
+
+1. Why are two passes the classic solution for label resolution?
+2. What is the difference between an instruction mnemonic and a data
+directive?
+3. What should the assembler do when it sees an opcode that is not in
+your opcode table?
+
+---
+
+## Mission 08 · Validation
+
+**Date completed:** [Date]
+**Final checkpoint passed:** [Yes / No]
+
+### Read First
+
+No new reading. This mission proves the whole spec holds together.
+
+### Big Idea
+
+A design is only real when a program written in it can be encoded into
+bits and executed by hand.
+
+### Deliverables
+
+1. Choose **one** target program that includes at least one branch
+(`countdown` is recommended) and write it in your assembly language.
+
+2. Hand-assemble it. Produce a table with one row per instruction:
+
+| Address | Assembly | Machine code (binary) | Machine code (hex) |
+|---|---|---|---|
+| | | | |
+
+3. Hand-execute at least **six instructions**. Show the state after each
+instruction:
+
+| Step | PC | Instruction executed | Registers changed | Memory changed | Notes |
+|---|---|---|---|---|---|
+| | | | | | |
+
+4. State the final result and confirm it matches what the program should
+do.
+
+### Consistency Checklist
+
+Before submitting, verify:
+
+- [ ] Every mnemonic in my assembled program appears in my Mission 03 opcode table
+- [ ] Every register I used appears in my Mission 04 register table
+- [ ] Every addressing mode I used appears in my Mission 05 table
+- [ ] Every branch condition I used appears in my Mission 06 table
+- [ ] My hand-assembled binary matches my Mission 03 format diagrams
+- [ ] The hand-execution reaches the correct answer
+
+### Experiment (Final Constraint Change)
+
+**What changed:** Your instructor gives you a **fifth target program**:
+`count_ones(x)` — count the number of 1 bits in a 12-bit value.
+
+**What I expected:**
+[What did you think your ISA would need?]
+
+**What actually happened:**
+[Write `count_ones` in your ISA, or identify the missing capability.]
+
+**My interpretation:**
+[What did designing an ISA *before* knowing every program teach you about
+real-world instruction sets that grow extensions over time?]
+
+### Comprehension Questions
+
+1. Which target program came closest to being impossible in your ISA? Why?
+2. What is the single decision you would change if you started over?
+3. What does "Turing complete" mean, and is the M-12 Turing complete?
+
+---
+
+## Final Reflection
+
+**Length:** 400–700 words total. Complete prose. No bullet points.
+
+### Prompt 1: The Trade-Off Spiral
+
+You made eight decisions, and later decisions kept forcing you to revisit
+earlier ones. **Describe the most important revision you made and why the
+constraint forced it.** What does this tell you about why real instruction
+sets look the way they do?
+
+### My Response
+
+[Write here]
+
+### Prompt 2: From Lecture to Design
+
+You studied ISAs in class before this project. **What did you know about
+instruction sets that turned out not to matter when you had to design one?
+What did you not know that turned out to matter most?**
+
+### My Response
+
+[Write here]
+
+### Prompt 3: The Honest Limitation
+
+You never built this machine. You never watched its datapath move or its
+decoder fire. **What could still be wrong with your ISA that paper design
+cannot reveal?** What would a real construction or simulator expose?
+
+### My Response
+
+[Write here]
+
+---
+
+## Submission Checklist
+
+Before submitting, confirm:
+
+- [ ] All eight mission sections complete
+- [ ] Every mission has its required tables and diagrams
+- [ ] Every mission has a documented constraint-change experiment
+- [ ] Every mission's comprehension questions are answered in my own words
+- [ ] Mission 08 hand-assembly and hand-execution tables are complete
+- [ ] The Consistency Checklist in Mission 08 is checked
+- [ ] Final reflection is 400–700 words in complete prose
+- [ ] This file is committed and pushed to GitHub
+- [ ] No secrets or tokens appear anywhere in this file
+
+---
+
+## Final Note
+
+> "If you can only read an instruction set, you read a spec. If you can
+> justify why every bit is where it is, you designed one."
