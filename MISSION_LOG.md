@@ -36,13 +36,21 @@ Mission 1 passed.
 [Ran the Mission 01 sampling loop across three dataset positions (0.0, 0.5, and 0.9 of len(text)), printing 120 characters per position using repr(...) to inspect the exact raw characters and structure.
 
 **What I expected:**
-I expected each slice to show a short play-script excerpt with visible newlines (\n), punctuation, and character dialogue, and to look different across the beginning (0.0), middle (0.5), and near-end (0.9) of the dataset[cite: 1].
+I expected each slice to show a short play-script excerpt with visible newlines (\n), punctuation, and character dialogue, and to look different across the beginning (0.0), middle (0.5), and near-end (0.9) of the dataset.
 
 **What actually happened:**
-[Paste the three sample outputs and describe what you observed]
+'First Citizen:\nBefore we proceed any further, hear me speak.\n\nAll:\nSpeak, speak.\n\nFirst Citizen:\nYou are all resolved ra'
+" flattering truth of sleep,\nMy dreams presage some joyful news at hand:\nMy bosom's lord sits lightly in his throne;\nAnd "
+'?\n\nGREMIO:\nGood morrow, neighbour Baptista.\n\nBAPTISTA:\nGood morrow, neighbour Gremio.\nGod save you, gentlemen!\n\nPETRUCHI'
+
+Running the loop printed three 120-character repr(...) strings from the start, middle, and late section of text, showing escaped newline characters (\n), speaker labels, punctuation, and uppercase words directly in the raw character stream.
 
 **My interpretation:**
-[What formatting patterns did you notice? Speaker names? Line breaks? Punctuation? Capitalization?]
+Because a character-level model trains on raw text without separate markup tags, it has to learn structure purely from character sequences:
+* **Speaker names:** All-caps names followed by a colon signal who is speaking next.
+* **Line breaks:** Single \n marks line endings and \n\n marks breaks between lines/blocks.
+* **Punctuation:** Commas, periods, colons, apostrophes, and question/exclamation marks mark clause boundaries and dialogue style.
+* **Capitalization & repeated words:** Uppercase letters highlight line starts, names, and emphasis, while repeated words reflect common English phrasing and recurring character cues.
 
 ### Comprehension Questions
 
