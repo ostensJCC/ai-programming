@@ -226,7 +226,8 @@ A lower-triangular matrix (torch.tril) sets entries above the main diagonal to z
 **Checkpoint passed:** Yes
 
 ### Checkpoint Evidence
-[Describe your attention map—is it lower triangular? Include screenshot if possible]
+<img width="547" height="402" alt="image" src="https://github.com/user-attachments/assets/ece16e1c-6db2-4baf-9a8a-6d7fc584bef8" />
+
 
 
 ### Experiment
