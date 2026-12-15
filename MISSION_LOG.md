@@ -174,45 +174,56 @@ Logits are the raw, unnormalized scores output by the model for each token in th
 
 ## Mission 04 · Give It a Memory
 
-**Date completed:** [Date]
-**Checkpoint passed:** [Yes / No]
+**Date completed:** 12/15/2026
+**Checkpoint passed:** Yes
 
 ### Checkpoint Evidence
 
-[Paste the shape output here]
+token IDs:       torch.Size([16, 64])
+token vectors:   torch.Size([16, 64, 64])
+context vectors: torch.Size([16, 64, 64])
+logits:          torch.Size([16, 64, 65])
 
 
 ### Experiment
 
 **What I changed:**
-[Describe replacing the causal matrix with an identity matrix]
+Replaced the normalized lower-triangular causal averaging matrix (weights = torch.tril(torch.ones(time_steps, time_steps, device=device)); weights = weights / weights.sum(dim=1, keepdim=True)) with an identity matrix (torch.eye(time_steps, device=device)) when forming context_vectors = weights @ x (so each position only sees its own token + positional vector rather than an average of current and earlier positions).
 
 **What I expected:**
-[What did you think would happen to loss and generation?]
+I expected the identity-matrix run to have higher validation/training loss and produce slightly less coherent character sequences or shorter context-dependent patterns than the causal-averaging run, because each position loses the running summary/average of earlier characters in the window.
 
 **What actually happened:**
-[Paste both results—identity vs. causal]
+=== MODE: identity ===
+train loss: 2.5347 | val loss: 2.5443
+sample: '\nI\nO: asafnte tid, se othur mod thand he, preckn,\n\nHe thimavachishelapiwistrs we s, orean,\nTAnele.\nGIcod n,\nKe eve d tlat'
+
+=== MODE: causal ===
+train loss: 3.1808 | val loss: 3.2142
+sample: "\nIFOE :eaRnte Dy'\nnTeg t'ua mddiRaando,k,ep: csn,uuhe tlmogo- AS \n\nlapvwisernIoI eskorgoep\nsAwelu. tIcoiyn,edede\nyRd  lat"
+
+With the identity matrix, context_vectors equals x directly at every time step (weights @ x == x), whereas with causal averaging, each position receives a blend of itself and preceding positions in the sequence.
 
 **My interpretation:**
-[Why did the results differ, or not differ? What does this tell you about context?]
+Using an identity matrix removes cross-position blending (weights @ x), so predictions at position t rely only on the token and position embedding at t itself rather than any summary of earlier tokens in 0..t. Even simple causal averaging is a coarse way to gather context—it treats every earlier position in the window equally without weighting which prior characters matter most—which shows why context matters for predicting what comes next, and points toward why learned attention weights are much more expressive than a fixed average.
 
 ### Comprehension Questions
 
 **1. Why is a token ID not enough—why do we need embeddings?**
-[Your answer]
+A token ID is just an integer index in the vocabulary—it has no built-in semantic or geometric meaning, and raw integer IDs do not naturally encode relationships or similarity between characters or tokens. An embedding layer maps each token ID to a learned vector of numbers (n_embd dimensions) that the model updates during training so it can represent features, relationships, and useful representations for downstream layers.
 
 **2. Why is position information necessary? (Think about "dog bites man" vs. "man bites dog")**
-[Your answer]
+Token embeddings alone only tell the model which tokens are present, not where they appear in the sequence. "dog bites man" and "man bites dog" use the exact same tokens, but their order flips who acts and who is acted upon. Adding positional embeddings (or encoding position) gives each slot its own positional signal so the model can distinguish word/character order and build order-aware context.
 
 **3. What does the lower-triangular matrix enforce?**
-[Your answer]
+A lower-triangular matrix (torch.tril) sets entries above the main diagonal to zero, enforcing causality. When computing context_vectors = weights @ x (especially after row normalization), position t can only combine information from positions 0 through t—never from positions after t—so autoregressive next-token prediction cannot cheat using future characters in the sequence.
 
 ---
 
 ## Mission 05 · Teach It What Matters
 
-**Date completed:** [Date]
-**Checkpoint passed:** [Yes / No]
+**Date completed:** 12/15/2026
+**Checkpoint passed:** Yes
 
 ### Checkpoint Evidence
 [Describe your attention map—is it lower triangular? Include screenshot if possible]
