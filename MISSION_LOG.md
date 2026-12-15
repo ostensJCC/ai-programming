@@ -36,7 +36,7 @@ Mission 1 passed.
 [Ran the Mission 01 sampling loop across three dataset positions (0.0, 0.5, and 0.9 of len(text)), printing 120 characters per position using repr(...) to inspect the exact raw characters and structure.
 
 **What I expected:**
-I expected each slice to show a short play-script excerpt with visible newlines (`\n`), punctuation, and character dialogue, and to look different across the beginning (`0.0`), middle (`0.5`), and near-end (`0.9`) of the dataset[cite: 1].
+I expected each slice to show a short play-script excerpt with visible newlines (\n), punctuation, and character dialogue, and to look different across the beginning (0.0), middle (0.5), and near-end (0.9) of the dataset[cite: 1].
 
 **What actually happened:**
 [Paste the three sample outputs and describe what you observed]
