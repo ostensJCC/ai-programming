@@ -233,27 +233,29 @@ A lower-triangular matrix (torch.tril) sets entries above the main diagonal to z
 ### Experiment
 
 **What I changed:**
-[Describe removing the causal mask]
+Removed (or bypassed) the causal `masked_fill(..., float("-inf"))` step in Head.forward so attention scores above the diagonal are no longer masked out before F.softmax(..., dim=-1)—allowing every position to attend across all positions in the sequence rather than only current and earlier positions.
 
 **What I expected:**
-[What did you think would happen?]
+I expected the attention map to no longer be strictly lower-triangular, and if trained for next-token prediction, I expected loss to look artificially low because a position can peek ahead at later tokens in the batch instead of learning genuinely causal prediction.
 
 **What actually happened:**
-[Describe what the code did and what the map showed]
+Same image certain rows or columns looked brighter, 
 
 **My interpretation:**
-[Why does a low loss alone not prove that a language-model setup is valid?]
+A low loss alone does not prove a language-model setup is valid because a model can achieve low loss by cheating or leaking information—such as attending to future tokens (t + 1 or beyond) when causal masking is removed during training. In real autoregressive generation, future tokens are unknown at inference time, so a setup that relies on future context looks good on training/eval loss while breaking genuine left-to-right generation; validity also requires enforcing causality, checking generated samples, and testing on held-out validation data.
 
 ### Comprehension Questions
 
 **1. What are query, key, and value in one sentence each?**
-[Your answer]
+Query: The query represents what the current position is looking for when checking earlier tokens for relevant context.
+Key: The key represents what each position advertises or matches so queries can score how relevant that position is.
+Value: The value represents the actual information each position passes forward once attention weights are computed.
 
 **2. Why do we scale the dot products by head_size ** -0.5?**
-[Your answer]
+Scaling by head_size -0.5 (dividing by sqrt{d_k}) keeps the variance of the dot products around 1 as head_size grows, preventing large scores from pushing softmax into near-one-hot saturation with tiny gradients during training.
 
 **3. Why must the mask be applied before softmax?**
-[Your answer]
+Applying the mask (float("-inf")) before softmax turns future positions into 0.0 probability while ensuring the remaining legal positions in each row still sum to 1.0; masking after softmax would leave non-zero weights on future tokens or break row normalization.
 
 ---
 
