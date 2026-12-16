@@ -433,7 +433,7 @@ modes decides whether arrays are natural or nightmarish.
 
 | Mode | Syntax example | Effective address calculation | Used for |
 |---|---|---|---|
-| Immediate | LDI r3, 7 | None (operand value is embedded directly in the instruction) | Loading small constants/loop counts (such as 7 in countdown or 0 to initialize an accumulator) |
+| Immediate | LDI r3, 7 | None (operand value is embedded directly in the instruction) | Loading small constants/loop counts |
 | Register indirect | LD r1, [r4] / ST [r4], r1 | EA = R[rs] (address held inside register rs) | Reading/writing array elements in sum_array by stepping a pointer register through memory |
 
 2. Show how your ISA accesses element `i` of an array that starts at
@@ -500,7 +500,7 @@ PC-relative addressing specifies jump and branch targets as a signed offset from
 
 ## Mission 06 · Control Flow
 
-**Date completed:** [Date]
+**Date completed:** 12/16/2026
 
 ### Read First
 
@@ -515,7 +515,7 @@ are what make it a computer.
 
 1. Choose your branch mechanism:
 
-- Flags set by the ALU, then branch on a flag, or
+- [X] Flags set by the ALU, then branch on a flag, or
 - Compare two registers inside the branch instruction, or
 - Something else (describe it precisely).
 
@@ -523,13 +523,28 @@ are what make it a computer.
 
 | Mnemonic | Operation | Format | Opcode | Condition |
 |---|---|---|---|---|
-| | | | | |
+| JMP | PC = address8 | J | 1010 | Unconditional |
+| BLT | if (N == 1) PC = PC + off4 | I | 1011 | N == 1 (result/comparison < 0) |
+| BNE | if (Z == 0) PC = PC + off4 | I | 1100 | Z == 0 (result/comparison != 0) |
+| BEQ | if (Z == 1) PC = PC + off4 | I | 1101 | Z == 1 (result/comparison == 0) |
 
 3. Write the `countdown` target program in your ISA. Show the loop
 structure, the decrement, and the exit condition.
 
+Assuming r3 holds the loop counter starting at 7, each pass performs the loop body, decrements r3 by 1 (which updates the Z flag via the ALU), and branches back to LOOP while r3 is not yet 0 (Z == 0):
+```
+LDI  r3, 7        ;
+LOOP:
+; --- loop body ---
+ADDI r3, -1       ;
+BNE  LOOP         ; 
+HALT              ; 
+```
+
 4. If your ISA supports calls, describe how the return address is saved.
 If it does not, explain why the target programs don't require calls.
+
+M-12 ISA does not include a hardware call/return instruction or link register. None of the four target programs  require subroutine calls because each one is a short, self-contained task that executes in a single straight-line sequence, conditional branch, or simple loop without calling shared helper functions or recursing.
 
 ### Experiment (Constraint Change)
 
@@ -537,25 +552,41 @@ If it does not, explain why the target programs don't require calls.
 become register-compare, or the reverse).
 
 **What I expected:**
-[What did you think would get better or worse?]
+Branch instructions will need to name two register operands plus a branch offset, which will squeeze the immediate/offset field inside a 12-bit instruction word and remove the need for a separate CMP instruction before branching.
 
 **What actually happened:**
-[Rewrite one branch from `countdown` in the new mechanism.]
+Rewriting the countdown branch using a register-compare branch instruction
+```
+LDI  r3, 7        ;
+LOOP:
+; --- loop body ---
+ADDI r3, -1       ;
+BNE  r3, r0, LOOP ;
+HALT
+```
 
 **My interpretation:**
-[Why did MIPS/RISC-V move away from ALU flags?]
+MIPS and RISC-V moved away from ALU condition flags because condition-code flags create an implicit hardware bottleneck/dependency across instructions, complicate out-of-order and superscalar execution.
 
 ### Comprehension Questions
 
 1. Why does a loop require at least one backward branch?
+
+Without a backward branch the program counter (PC) only moves forward through memory and eventually runs past the loop body without repeating it.
+   
 2. What is the difference between a jump and a branch?
+
+   A jump typically changes control flow unconditionally, whereas a branch conditionally alters the PC only when a specified condition such as a flag state or register comparison—is true.
+   
 3. Why is a link register or return-address stack necessary for calls?
+
+   A subroutine can be called from many different places in a program, so it cannot hardcode a single return address; saving the calling instruction's return address in a link register or on a stack lets the subroutine jump back to the exact caller once finished.
 
 ---
 
 ## Mission 07 · The Assembler
 
-**Date completed:** [Date]
+**Date completed:** 12/17/2026
 
 ### Read First
 
@@ -572,50 +603,91 @@ that turns them into the bits your ISA promises to interpret.
 
 | Element | Syntax rule | Example |
 |---|---|---|
-| Instructions | | |
-| Registers | | |
-| Immediates | | |
-| Labels | | |
-| Comments | | |
+| Instructions | `MNEMONIC` followed by comma-separated operands (`rd, rs` or `rd, imm`), one instruction per line, case-insensitive | `ADD r1, r2` |
+| Registers | Named `r0` through `r7` (or `zero` alias for `r0`); register-indirect memory operands enclosed in brackets `[rs]` | `LD r2, [r4]` |
+| Immediates | Signed decimal integers (`-8` to `7`), hex (`0x0`–`0xF`), or binary (`0b0000`–`0b1111`); labels allowed for jump/branch targets | `ADDI r3, -1` |
+| Labels | Identifier (`[A-Za-z_][A-Za-z0-9_]*`) followed by a colon `:`, either on its own line or before an instruction/directive | `LOOP:` |
+| Comments | Semicolon `;` starts a comment; everything from `;` to the end of the line is ignored by the assembler | `; decrement counter` |
 
 2. Define any data directives your assembler supports (`.word`, `.byte`,
 etc.) and what they place in memory.
 
+M-12 is a word-addressed machine with a fixed 12-bit data word, data directives place static values or reserve space directly in memory words at the current location counter
+
+.word val1, val2, ...: Places one or more 12-bit two's complement integer values into consecutive memory words starting at the current address.
+
+.space N: Reserves N consecutive 12-bit memory words initialized to 0.
+
+.equ NAME, value: Defines a compile-time constant symbol without allocating a memory word
+
 3. Describe your assembler's **two-pass** algorithm:
 
 - Pass 1: what does it record?
+
+Initialize the location counter LC = 0 and an empty symbol table (label -> address).
+Scan the source file line by line, stripping comments and whitespace.
+Whenever a label (label:) is encountered, verify it is not already defined and record symbol_table[label] = LC.
+For each instruction or .word value on the line, increment LC by 1 (or by N for .space N) without emitting machine code yet.
+  
 - Pass 2: what does it encode, and how are labels resolved?
+
+  Reset LC = 0 and walk the source lines a second time.
+
+For each instruction, look up its binary opcode and format, parse its register/immediate operands, and resolve any label operand via symbol_table[label]:
+Absolute jump (JMP label): Insert symbol_table[label] directly into the 8-bit address8 field.
+PC-relative branch (BLT, BNE, BEQ label): Compute offset = symbol_table[label] - (LC + 1), verify it fits within the signed 4-bit offset range, and pack it into off4.
+Emit the resulting 12-bit binary word and increment.
 
 4. Write a small assembly program containing a **forward reference** (a
 branch to a label defined later) and show the label resolution step.
+
+In abs_value, the branch BGE DONE (or BLT NEG_CASE / JMP DONE) jumps forward to a label defined later in the program:
+```
+00: LDI  r1, -5        ; 
+01: CMP  r1, r0        ; 
+02: BLT  DO_NEG        ; 
+03: JMP  DONE          ; 
+04: DO_NEG:
+05: NEG  r1            ; 
+06: DONE:
+07: HALT               ; 
+```
 
 ### Experiment (Constraint Change)
 
 **What changed:** Your assembler becomes **one-pass**.
 
 **What I expected:**
-[What did you think would break?]
+Backward branches will still assemble fine because LOOP: appears earlier in the file, whereas any program with a forward branch or jump (max(a, b) and abs_value) will fail because the target label's address is unknown when the branch instruction is reached.
 
 **What actually happened:**
-[Which of your example programs no longer assembles, and why?]
+max(a, b) and abs_value no longer assemble cleanly in a single pass. When the assembler reaches address 02, it has not seen DO_NEG: (04) or DONE: (06) yet, so it has no address to compute the branch offset or jump target.
 
 **My interpretation:**
-[What would a one-pass assembler have to do to handle forward references?]
+To handle forward references, a one-pass assembler must perform backpatching: it emits a placeholder value (such as 0000) in the instruction's address/offset bits, records the unresolved instruction's location in a forward-reference fixup list.
 
 ### Comprehension Questions
 
 1. Why are two passes the classic solution for label resolution?
+
+Programs routinely jump forward to skip if/else blocks or exit loops before the target label has been read. A first pass dedicated solely to tracking addresses guarantees every label's final location is known before a second pass tries to calculate jump addresses or relative branch offsets.
+   
 2. What is the difference between an instruction mnemonic and a data
 directive?
+
+An instruction mnemonic translates into an executable CPU machine instruction with an opcode that the hardware fetches and runs, whereas a data directive is a command to the assembler itself to place raw constants or reserve storage in memory without generating CPU operations.
+
 3. What should the assembler do when it sees an opcode that is not in
 your opcode table?
+
+It should halt code generation and report a clear syntax/assembly error including the source line number and the unrecognized mnemonic, rather than silently emitting invalid bits or guessing an opcode.
 
 ---
 
 ## Mission 08 · Validation
 
-**Date completed:** [Date]
-**Final checkpoint passed:** [Yes / No]
+**Date completed:** 12/17/2026
+**Final checkpoint passed:** Yes
 
 ### Read First
 
@@ -630,33 +702,51 @@ bits and executed by hand.
 
 1. Choose **one** target program that includes at least one branch
 (`countdown` is recommended) and write it in your assembly language.
-
+```
+LDI  r3, 7        ; initialize counter r3 = 7
+LOOP:
+ADDI r3, -1       ; decrement r3 by 1 (updates Z flag)
+BNE  LOOP         ; if Z == 0 (r3 != 0), branch back to LOOP
+HALT              ; stop execution once r3 reaches 0
+```
 2. Hand-assemble it. Produce a table with one row per instruction:
 
 | Address | Assembly | Machine code (binary) | Machine code (hex) |
+| Address | Assembly | Machine code (binary) | Machine code (hex) |
 |---|---|---|---|
-| | | | |
+| 0x00 | LDI r3, 7 | 0010 11 00 0111 | 0x2C7 |
+| 0x01 | ADDI r3, -1 | 0110 11 00 1111 | 0x6CF |
+| 0x02 | BNE LOOP | 1100 00 00 1110 | 0xC0E |
+| 0x03 | HALT | 1111 00 00 0000 | 0xF00 |
 
 3. Hand-execute at least **six instructions**. Show the state after each
 instruction:
 
 | Step | PC | Instruction executed | Registers changed | Memory changed | Notes |
+| Step | PC | Instruction executed | Registers changed | Memory changed | Notes |
 |---|---|---|---|---|---|
-| | | | | | |
+| 1 | 0x00 | LDI r3, 7 | r3 = 7 | None | Loads initial counter 7; PC advances to 0x01 |
+| 2 | 0x01 | ADDI r3, -1 | r3 = 6 | None | r3 = 6 != 0, so Z = 0, N = 0; PC advances to 0x02 |
+| 3 | 0x02 | BNE LOOP | None | None | Z == 0 is true; branch taken: PC = (0x02 + 1) + (-2) = 0x01 |
+| 4 | 0x01 | ADDI r3, -1 | r3 = 5 | None | r3 = 5 != 0, so Z = 0, N = 0; PC advances to 0x02 |
+| 5 | 0x02 | BNE LOOP | None | None | Z == 0 is true; branch taken: PC = 0x03 - 2 = 0x01 |
+| 6 | 0x01 | ADDI r3, -1 | r3 = 4 | None | r3 = 4 != 0, so Z = 0, N = 0; PC advances to 0x02 |
+| 7 | 0x02 | BNE LOOP | None | None | Z == 0 is true; branch taken: PC = 0x03 - 2 = 0x01 |
 
-4. State the final result and confirm it matches what the program should
-do.
+4. State the final result and confirm it matches what the program should do.
+
+At program termination (HALT at PC = 0x03), register r3 = 0, the Zero flag Z = 1, and the loop body executed exactly 7 times
 
 ### Consistency Checklist
 
 Before submitting, verify:
 
-- [ ] Every mnemonic in my assembled program appears in my Mission 03 opcode table
-- [ ] Every register I used appears in my Mission 04 register table
-- [ ] Every addressing mode I used appears in my Mission 05 table
-- [ ] Every branch condition I used appears in my Mission 06 table
-- [ ] My hand-assembled binary matches my Mission 03 format diagrams
-- [ ] The hand-execution reaches the correct answer
+- [x] Every mnemonic in my assembled program appears in my Mission 03 opcode table
+- [x] Every register I used appears in my Mission 04 register table
+- [x] Every addressing mode I used appears in my Mission 05 table
+- [x] Every branch condition I used appears in my Mission 06 table
+- [x] My hand-assembled binary matches my Mission 03 format diagrams
+- [x] The hand-execution reaches the correct answer
 
 ### Experiment (Final Constraint Change)
 
@@ -664,20 +754,27 @@ Before submitting, verify:
 `count_ones(x)` — count the number of 1 bits in a 12-bit value.
 
 **What I expected:**
-[What did you think your ISA would need?]
+To inspect individual bits of a 12-bit word efficiently, the ISA will need bitwise logical operations and bit-shift instructions.
 
 **What actually happened:**
-[Write `count_ones` in your ISA, or identify the missing capability.]
+M-12 opcode table only has arithmetic, comparison, memory, and control flow instructions—it has no bitwise AND and no shift  instructions. While you could awkwardly simulate a left shift using ADD rd, rd (x + x = 2x) and test the top sign bit via CMP rd, r0 + BLT, doing so requires a cumbersome 12-iteration loop checking the sign bit rather than clean bitwise masking and shifting.
 
 **My interpretation:**
-[What did designing an ISA *before* knowing every program teach you about
-real-world instruction sets that grow extensions over time?]
+Designing an ISA before knowing every future workload shows why real-world architectures—such as x86 and RISC-V leave reserved opcode encodings so new instructions can be added cleanly later without breaking backward compatibility with existing software.
 
 ### Comprehension Questions
 
 1. Which target program came closest to being impossible in your ISA? Why?
+
+sum_array. It simultaneously required stepping through 8 consecutive memory words without hardcoding 8 separate loads, maintaining a running sum, tracking a loop counter, and fitting everything inside a tight 12-bit instruction word where direct 8-bit memory addresses could not fit alongside opcodes and registers—making register-indirect addressing (LD r2, [r4]) and pointer incrementing (ADDI r4, 1) essential.
+   
 2. What is the single decision you would change if you started over?
+
+I would include a minimal set of bitwise operations using the two reserved opcodes, or use register-compare branches if the bit budget allowed. Adding AND and SHR costs zero extra format bits while unlocking bit masking, parity checks, multiplication/division by powers of two, and tasks like count_ones(x).
+
 3. What does "Turing complete" mean, and is the M-12 Turing complete?
+
+A system is Turing complete if it can simulate any Turing machine—meaning it can compute any computable function given sufficient time and memory, which practically requires conditional branching/loops and the ability to read and write arbitrary memory locations. Strictly theoretically, no, because the M-12 has a finite address space rather than an infinite tape; practically, yes, because it supports conditional branching, arbitrary memory loads/stores, and arithmetic.
 
 ---
 
