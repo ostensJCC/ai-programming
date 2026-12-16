@@ -251,18 +251,18 @@ immediate/address bits all compete for the same 12 positions.
 
 1. Draw every instruction format your ISA needs. Use a diagram like this
    and fill in real bit ranges:
-Format R:  
-11 10  9  8 | 7  6 | 5  4 | 3  2  1  0
-[  opcode   |  rd  |  rs  | unused ]
- (4 bits)  (2 bits)(2 bits)  (4 bits)
-Format I
-11 10  9  8  | 7  6 | 5  4 | 3  2  1  0
-[   opcode   |  rd  |  rs  | imm4/off4  ]
-   (4 bits)  (2 bits)(2 bits)  (4 bits)
-Format J
-11 10  9  8 |  7  6  5  4  3  2  1  0
-[   opcode   |       address8         ]
-   (4 bits)          (8 bits) 
+Format R:\n
+11 10  9  8 | 7  6 | 5  4 | 3  2  1  0\n
+[  opcode   |  rd  |  rs  | unused ]\n
+ (4 bits)  (2 bits)(2 bits)  (4 bits)\n
+Format I\n
+11 10  9  8  | 7  6 | 5  4 | 3  2  1  0\n
+[   opcode   |  rd  |  rs  | imm4/off4  ]\n
+   (4 bits)  (2 bits)(2 bits)  (4 bits)\n
+Format J\n
+11 10  9  8 |  7  6  5  4  3  2  1  0\n
+[   opcode   |       address8         ]\n
+   (4 bits)          (8 bits) \n
 
 2. Fill in your opcode table. Add rows for every operation in your ISA:
 
