@@ -172,14 +172,14 @@ instruction size, and hardware complexity all at once.
    - Three-address load/store (3 operands)
 
 2. Show `c = a + b` written in your chosen style.
-
+```
    MOV r1, a; 
    ADD r1, b;
    MOV c, r1;
-
+```
 3. Write the `max(a, b)` target program as a sequence of instructions in
    your chosen style. Pseudocode is fine, but use your style faithfully.
-
+```
    MOV r1, a;  
    MOV r2, b;  
    CMP r1, r2;  
@@ -187,7 +187,7 @@ instruction size, and hardware complexity all at once.
    MOV r1, r2;  
    DONE:
    MOV max, r1; 
-
+```
 4. Fill in this table:
 
 | Operand style I chose | Why |
@@ -202,17 +202,18 @@ two-address, use three-address; if you chose accumulator, use stack).
 **What I expected:** I expected max(a, b) to use roughly the same or slightly fewer instructions because three-address operations avoid overwriting source registers, but each instruction would become much harder to pack into a 12-bit word since naming three registers consumes 9 bits before even accounting for an opcode.
 
 **What actually happened:**
-  LW  r1, a;
-  LW  r2, b;
-  SUB r3, r1, r2; 
-  BLT r3, r0, B_MAX; 
-  ADD r4, r1, r0; 
-  J   DONE; 
-  B_MAX:
-  ADD r4, r2, r0; 
-  DONE:
-  SW  r4, max;
-
+```
+   LW  r1, a;
+   LW  r2, b;
+   SUB r3, r1, r2; 
+   BLT r3, r0, B_MAX; 
+   ADD r4, r1, r0; 
+   J   DONE; 
+   B_MAX:
+   ADD r4, r2, r0; 
+   DONE:
+   SW  r4, max;
+```
 **My interpretation:**
 If the instruction word were only 8 bits, Accumulator or Stack would win. In an 8-bit budget, naming two or three 3-bit registers takes 6 to 9 bits—leaving zero room for an opcode or immediate/memory address.
 
@@ -251,7 +252,7 @@ immediate/address bits all compete for the same 12 positions.
 
 1. Draw every instruction format your ISA needs. Use a diagram like this
    and fill in real bit ranges:
-   
+```  
 Format R:
 11 10  9  8 | 7  6 | 5  4 | 3  2  1  0
 [  opcode   |  rd  |  rs  | unused ]
@@ -264,12 +265,25 @@ Format J
 11 10  9  8 |  7  6  5  4  3  2  1  0
 [   opcode   |       address8         ]
    (4 bits)          (8 bits) 
-
+```
 3. Fill in your opcode table. Add rows for every operation in your ISA:
 
 | Mnemonic | Operation | Format | Opcode (binary) | Notes |
-|1|2|3|---|---|
-|1 | 2| 3| | |
+|---|---|---|---|---|
+| NOP | No operation | R | 0000 | Pipeline stall / padding |
+| MOV | rd = rs | R | 0001 | Copy register rs into rd |
+| LDI | rd = sign_ext(imm4) | I | 0010 | Load 4-bit signed immediate (-8 to 7) |
+| LD | rd = Mem[rs + off4] | I | 0011 | Load from memory using base register + offset |
+| ST | Mem[rs + off4] = rd | I | 0100 | Store rd to memory at base register + offset |
+| ADD | rd = rd + rs | R | 0101 | Add registers; updates Z and N flags |
+| ADDI | rd = rd + sign_ext(imm4) | I | 0110 | Add 4-bit immediate to rd; updates flags |
+| SUB | rd = rd - rs | R | 0111 | Subtract rs from rd; updates Z and N flags |
+| CMP | rd - rs (flags only) | R | 1000 | Sets Z and N flags without changing rd |
+| NEG | rd = 0 - rd | R | 1001 | Two's complement negation |
+| JMP | PC = address8 | J | 1010 | Unconditional jump to 8-bit address |
+| BLT | if (N == 1) PC = PC + off4 | I | 1011 | Branch if less than  |
+| BNE | if (Z == 0) PC = PC + off4 | I | 1100 | Branch if not equal / non-zero |
+| HALT | Stop execution | R | 1111 | Halts execution |
 
 3. Answer:
 
@@ -298,26 +312,35 @@ Because each instruction names two registers, growing each register field by 1 b
 **What actually happened:**
 
 To preserve at least 12–14 opcodes needed for the four target programs, the 4-bit opcode had to stay intact, so Format I lost 2 bits from its imm4/off4 field
+
 11 10  9  8   7  6  5   4  3  2   1  0
 [   opcode   |   rd    |   rs    |imm2 ]
    (4 bits)    (3 bits)  (3 bits) (2 bits)
 
 **My interpretation:**
-[Why is encoding always a zero-sum trade-off?]
+Encoding is a zero-sum trade-off because every instruction word has a fixed, rigid bit width. Every bit allocated to one capability such as naming more registers is permanently unavailable to opcodes.
 
 ### Comprehension Questions
 
 1. Why do real ISAs use multiple instruction formats instead of one?
+   
+   Different instructions have completely different operand needs: an unconditional jump needs a large target address, where as an ALU instruction needs multiple register specifiers and no memory address.
+   
 2. What is the advantage of keeping fields in the same bit position in
 every format?
+
+   It simplifies and speeds up the hardware decoder. Because the register specifier bits are always wired to the exact same bit positions, the CPU can begin fetching values from the register file in parallel while the control unit is still decoding the opcod.
+
 3. Why would fixed-length instructions be easier to fetch and decode than
 variable-length ones?
+
+   With fixed-length instructions, the hardware always knows the exact byte/word size of the next instruction (PC + word_size) before decoding begins, allowing it to fetch and align multiple consecutive instructions simultaneously without dependencies.
 
 ---
 
 ## Mission 04 · Registers
 
-**Date completed:** [Date]
+**Date completed:** 12/16/2026
 
 ### Read First
 
@@ -334,35 +357,60 @@ register bit is one less bit somewhere else.
 
 | Number | Name | Purpose | Special behavior |
 |---|---|---|---|
-| | | | |
+| 000 (0) | r0 / zero | Constant zero source / bit bucket | Hard-wired to 0; reads always return 0, writes are ignored |
+| 001 (1) | r1 | General-purpose / primary accumulator / return value | Standard read/write 12-bit register |
+| 010 (2) | r2 | General-purpose / second operand / argument | Standard read/write 12-bit register |
+| 011 (3) | r3 | General-purpose / loop counter | Standard read/write 12-bit register |
+| 100 (4) | r4 | General-purpose / array base pointer | Standard read/write 12-bit register |
+| 101 (5) | r5 | General-purpose / temporary storage | Standard read/write 12-bit register |
+| 110 (6) | r6 | General-purpose / temporary storage | Standard read/write 12-bit register |
+| 111 (7) | r7 | General-purpose / temporary storage | Standard read/write 12-bit register |
 
 2. State how many registers you chose and justify the number against the
 12-bit budget.
+   
+   I chose 8 registers, which requires 3 bits per register specifier. In a 12-bit two-address instruction word, two 3-bit register fields consume 6 bits, leaving 4 bits for the opcode and 2 bits for small immediate/offset fields.
 
 3. Decide: do you have a hard-wired zero register? Explain why or why not.
 
+   Yes because Dedicating one of the 8 registers to constant zero leaves 7 writable general-purpose registers—still well above what any of the four target programs need—while saving valuable opcode space.
+
 4. Identify every special-purpose register your machine needs (PC, flags,
 stack pointer, link register, etc.) and explain what it does.
+
+Program Counter: Holds the memory address of the next instruction to fetch. It increments automatically after each instruction fetch.
+
+Flags/Status Register: Stores condition codes produced by arithmetic and comparison instructions. Z is set to 1 when the ALU result equals 0, and N is set to 1 when bit 11 is 1.
+
+Instruction Register: Holds the currently fetched 12-bit instruction word while the control unit decodes the opcode and routes register operands.
 
 ### Experiment (Constraint Change)
 
 **What changed:** Your register count drops to 4.
 
 **What I expected:**
-[What did you think would happen to the target programs?]
+I expected max(a, b), countdown, and abs_value to work with little trouble since they only track 1–3 values at a time, while sum_array would feel tight—especially if one of the 4 registers was still locked as a hard-wired zero register.
 
 **What actually happened:**
-[Which program suffered most? What did you have to add or change?]
+Suffered most sum_array. With only 4 registers total, keeping r0 hard-wired to zero leaves just 3 writable registers (r1, r2, r3). However, sum_array needs 4 live values simultaneously inside its loop: (1) the running sum, (2) the current array pointer/address, (3) the remaining loop count (or end address), and (4) the temporary register holding the loaded array element.
 
 **My interpretation:**
-[Why do modern CPUs have 16 or 32 registers but not 128?]
+Modern CPUs settle around 16 or 32 registers because that hits the sweet spot of diminishing returns. Fewer than 8–16 registers  causes frequent register spills to slow RAM during loops and expression evaluation, while jumping to 128 registers requires 7 bits per register specifier.
 
 ### Comprehension Questions
 
 1. Why does "move" become "add with zero" if you have a zero register?
+
+Because adding 0 to any number leaves its value unchanged. In an ISA with a hard-wired zero register, executing ADD rd, rs, r0 computes rs + 0 and writes the exact copy of rs into rd, eliminating the need for a separate MOV opcode in the instruction set.
+   
 2. Why must the program counter be accessible to the control-flow
 instructions?
+
+Control-flow instructions—such as jumps, conditional branches, and subroutine calls—work by altering the sequential order of execution. To skip over code or repeat a loop, the hardware must be able to read the current PC
+
 3. What is the cost of saving many registers during a subroutine call?
+
+Every live register that must be preserved across a subroutine call has to be written out to memory (pushed onto the stack) before the call and read back from memory (popped) upon return.
 
 ---
 
