@@ -173,20 +173,20 @@ instruction size, and hardware complexity all at once.
 
 2. Show `c = a + b` written in your chosen style.
 
-   MOV r1, a       ; 
-   ADD r1, b       ;
-   MOV c, r1       ;
+   MOV r1, a; 
+   ADD r1, b;
+   MOV c, r1;
 
 3. Write the `max(a, b)` target program as a sequence of instructions in
    your chosen style. Pseudocode is fine, but use your style faithfully.
 
-   MOV r1, a       ; 
-   MOV r2, b       ; 
-   CMP r1, r2      ; 
-   JGE DONE        ; 
-   MOV r1, r2      ; 
+   MOV r1, a; 
+   MOV r2, b; 
+   CMP r1, r2; 
+   JGE DONE; 
+   MOV r1, r2; 
    DONE:
-   MOV max, r1     ; 
+   MOV max, r1; 
 
 4. Fill in this table:
 
