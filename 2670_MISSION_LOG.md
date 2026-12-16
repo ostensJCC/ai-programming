@@ -202,16 +202,16 @@ two-address, use three-address; if you chose accumulator, use stack).
 **What I expected:** I expected max(a, b) to use roughly the same or slightly fewer instructions because three-address operations avoid overwriting source registers, but each instruction would become much harder to pack into a 12-bit word since naming three registers consumes 9 bits before even accounting for an opcode.
 
 **What actually happened:**
-LW  r1, a;
-LW  r2, b;
-SUB r3, r1, r2; 
-BLT r3, r0, B_MAX; 
-ADD r4, r1, r0; 
-J   DONE; 
-B_MAX:
-ADD r4, r2, r0; 
-DONE:
-SW  r4, max;
+  LW  r1, a;
+  LW  r2, b;
+  SUB r3, r1, r2; 
+  BLT r3, r0, B_MAX; 
+  ADD r4, r1, r0; 
+  J   DONE; 
+  B_MAX:
+  ADD r4, r2, r0; 
+  DONE:
+  SW  r4, max;
 
 **My interpretation:**
 If the instruction word were only 8 bits, Accumulator or Stack would win. In an 8-bit budget, naming two or three 3-bit registers takes 6 to 9 bits—leaving zero room for an opcode or immediate/memory address.
@@ -274,20 +274,33 @@ Format J
 3. Answer:
 
 a. What is the largest immediate value your format can encode?
+
+In Format I, the 4-bit immediate field encodes 7 as a signed two's complement integer
+
 b. How many operations could you support if you removed one register
    bit? Why did you choose the split you chose?
+
+   Removing 1 register bit per operand frees 2 bits total in two-address formats, allowing the opcode to grow from 4 bits to 6 bits—which supports up to 2^6 = 64 operations. I chose the 4-bit opcode / 2-bit register split because 4 bits provides 16 opcodes—plenty to cover all arithmetic, memory, comparison, and branch instructions needed by the four target programs.
+   
 c. Did Mission 02's operand decision have to change to fit 12 bits?
    What changed and why?
+
+   The two-address style did not have to change, as two 2-bit register fields fit comfortably inside 12 bits. However, memory-direct two-address operands had to change to register-indirect / base-plus-offset addressing.
 
 ### Experiment (Constraint Change)
 
 **What changed:** Your register field grows from 2 bits to 3 bits.
 
 **What I expected:**
-[What did you think would happen to your opcode or immediate budget?]
+
+Because each instruction names two registers, growing each register field by 1 bit consumes 2 extra bits per instruction. I expected those 2 bits to be taken directly from either the opcode or the immediate/offset field in Format
 
 **What actually happened:**
-[Show the new format and which instruction lost bits.]
+
+To preserve at least 12–14 opcodes needed for the four target programs, the 4-bit opcode had to stay intact, so Format I lost 2 bits from its imm4/off4 field
+11 10  9  8   7  6  5   4  3  2   1  0
+[   opcode   |   rd    |   rs    |imm2 ]
+   (4 bits)    (3 bits)  (3 bits) (2 bits)
 
 **My interpretation:**
 [Why is encoding always a zero-sum trade-off?]
