@@ -79,7 +79,7 @@ choice makes one of them impossible or absurd, it is the wrong choice.
 
 ## Mission 01 · The Contract
 
-**Date completed:** 12/16/2026
+**Date completed:** 12/15/2026
 
 ### Read First
 
@@ -151,7 +151,7 @@ sum_array it simultaneously demands pointer/indirect memory addressing, array in
 
 ## Mission 02 · Choose Your Operand Style
 
-**Date completed:** 12/16/2026
+**Date completed:** 12/15/2026
 
 ### Read First
 
@@ -416,7 +416,7 @@ Every live register that must be preserved across a subroutine call has to be wr
 
 ## Mission 05 · Addressing Modes
 
-**Date completed:** [Date]
+**Date completed:** 12/16/2026
 
 ### Read First
 
@@ -433,16 +433,37 @@ modes decides whether arrays are natural or nightmarish.
 
 | Mode | Syntax example | Effective address calculation | Used for |
 |---|---|---|---|
-| | | | |
+| Immediate | LDI r3, 7 | None (operand value is embedded directly in the instruction) | Loading small constants/loop counts (such as 7 in countdown or 0 to initialize an accumulator) |
+| Register indirect | LD r1, [r4] / ST [r4], r1 | EA = R[rs] (address held inside register rs) | Reading/writing array elements in sum_array by stepping a pointer register through memory |
 
 2. Show how your ISA accesses element `i` of an array that starts at
 address `base`. Write the relevant instructions for `sum_array`.
-
+```
+LDI  r1, 0        ; 
+LDI  r4, base     ; 
+LDI  r3, 8        ; 
+LOOP:
+LD   r2, [r4]     ; 
+ADD  r1, r2       ; 
+ADDI r4, 1        ; 
+ADDI r3, -1       ; 
+BNE  LOOP         ;
+```
 3. Justify why you did **not** choose the other modes from the guide.
+
+   Direct addressing: A 256-word address space requires 8 bits for a full address, leaving too few bits inside a 12-bit instruction word alongside an opcode and register fields—and a hardcoded address cannot step across array elements in a loop.
+
+Base + offset: Adding a dedicated offset field inside load/store instructions steals bits from register specifiers or immediate ranges within a tight 12-bit budget, and simple pointer incrementing already covers sequential array traversal.
+
+Indexed: Requires encoding two address-contributing registers plus an opcode in 12 bits, adding hardware complexity that is unnecessary when ADD and LD [r4] can compute the address explicitly.
+
+PC-relative: Useful for relocatable code and branches, but unnecessary as a data addressing mode for our four target programs when jumps/branches handle control flow and pointers handle data arrays.
 
 4. State the rule: what happens if your `sum_array` program must add 8
 values? Is unrolling 8 copies acceptable, or does your ISA support a
 loop over memory? Explain.
+
+ISA supports a true loop over memory using a counter (r3), a pointer register (r4), register-indirect LD, and a conditional branch (BNE). Unrolling 8 separate copies is not needed.
 
 ### Experiment (Constraint Change)
 
@@ -450,21 +471,30 @@ loop over memory? Explain.
 address is fixed inside the instruction).
 
 **What I expected:**
-[What did you think would happen to `sum_array`?]
+sum_array will break because a fixed address inside each instruction cannot change dynamically as the loop steps from element 0 to element 7, and fitting an 8-bit address inside a 12-bit word leaves almost no room for opcodes and register bits.
 
 **What actually happened:**
-[Try to write `sum_array` with only direct addressing. What breaks?]
+Writing sum_array with only direct addressing forces you to hardcode every single element address.
 
 **My interpretation:**
-[Why do load/store ISAs avoid rich addressing modes, and what do they use
-instead?]
+Load/store ISAs avoid rich or complex addressing modes to keep instruction decoding fast, uniform, and compact—especially in narrow instruction formats. Instead of building specialized address-generation hardware for every possible mode, they provide one or two simple modes
 
 ### Comprehension Questions
 
 1. What is the difference between immediate and direct addressing?
+
+Immediate addressing puts the literal data value itself inside the instruction.
+
+Direct addressing puts a memory address inside the instruction, and the CPU must read from that memory location to get the actual data value.
+   
 2. Why is register-indirect addressing useful for arrays?
+
+Because the memory address lives in a register rather than being baked into the instruction, you can increment or add an offset to that register on each loop iteration to visit consecutive array elements with the exact same LD instruction.
+   
 3. Why is PC-relative addressing important for code that can be loaded
 anywhere in memory?
+
+PC-relative addressing specifies jump and branch targets as a signed offset from the current PC rather than a fixed absolute memory address. If the operating system or loader places the program at a different starting address in RAM, relative distances between instructions inside the program stay the same, so internal jumps and branches still land on the right instructions without rewriting addresses.
 
 ---
 
