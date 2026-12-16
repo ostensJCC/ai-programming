@@ -95,18 +95,30 @@ this." It says nothing about how the machine is built.
 1. Restate the M-12 design brief in your own words. List every fixed
    constraint.
 
+   Design a minimal functional ISA named M-12 capable of executing four specific tasks while falling in with the strict limits.
+   
+   Fixed 12-bit instruction word.
+   Fixed 12-bit data word.
+   Between 4 and 8 general-purpose registers.
+   At least 256 words of addressable memory.
+   Execution requirement for four target programs max(a, b), sum_array, countdown, and abs_value.
+
 2. In one paragraph, explain the difference between an **ISA** and an
    **implementation**. Give one example of two machines with the same ISA
    but different implementations.
+
+   An ISA is the abstract hardware/software interface the formal contract defining instruction formats, opcodes, etc. In contrast, an implementation is the physical realization of that ISA in hardware detailing pipeline stages, ALU design, clock frequency, and execution units.
+
+   Example being: The x86-64 ISA is shared by the Intel Core i9 and AMD Ryzen 9, which have drastically different physical microarchitectures.
 
 3. For each target program below, list what the ISA must be able to do:
 
 | Target program | Required capabilities |
 |---|---|
-| max(a, b) | [e.g., comparison, conditional behavior] |
-| sum_array | |
-| countdown | |
-| abs_value | |
+| max(a, b) | Comparison, conditional branching/jump, register-to-register moves or conditional moves. |
+| sum_array | Base-plus-offset or indirect/pointer memory addressing, memory load, accumulator addition, pointer arithmetic, loop counter decrement, conditional branch on non-zero. |
+| countdown | Immediate load, subtraction/decrement, comparison with 0, conditional branching/loop control, termination/halt. |
+| abs_value | Sign test, conditional branching/jump, arithmetic negation, register copy. |
 
 ### Experiment (Constraint Change)
 
