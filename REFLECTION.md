@@ -1,9 +1,9 @@
 # Reflection — LLM Final Project
 
-**Student Name:** [Your Name]
-**GitHub Username:** [your-username]
-**Repository:** https://github.com/your-username/ai-programming
-**Semester:** [Semester/Year]
+**Student Name:** Nicholas Oste
+**GitHub Username:** ostensJCC
+**Repository:** https://github.com/ostensJCC/ai-programming
+**Semester:** Fall 2026
 
 ---
 
@@ -38,7 +38,7 @@ Which parts of the model you just built correspond to which parts of that decisi
 
 ### My Response
 
-[Write your response here]
+When calling get_campus_resource_info you are basically calling the instructions that store the info that you are trying access so wanting to know where the library is you call this function to pull up any and all info that you assigned to it. So how tokens work is they take the user's question placed in space according to their learned key words examples being campus services, schedules, locations, or specific policies. Attention helping the process of find the information that you look for so for an example if you are wanting info about the library like the hours or location it can help give you the library info without giving you all the info every single time connect with tokens to help get the information you want and need. The next token prediction works like this it calls get_campus_resource_info happens when the highest-probability next token is the start of a tool-call block or the get_campus_resource_info token/name rather than normal reply text example being sure, the, etc.
 
 ---
 
@@ -52,7 +52,7 @@ Give one concrete moment from your missions where you had to apply a concept rat
 
 ### My Response
 
-[Write your response here]
+For a procedure it is like following a recipe step by step creating tokens, build batches, run the forward or backward pass, etc. The code and mechanics stay the same regardless of what text flows through them. As for the principle means knowing why changing an input or condition alters the outcome. A language model doesn't learn writing from the training loop itself it learns the statistical structure, vocabulary, etc of whatever data distribution you feed it. When you swap Grimm's Fairy Tales for Tiny Shakespeare, the procedure transfers cleanly, but the learned distribution shifts to a more old English tone with dramatic words which makes the text look and sound different when read it. One mission in the final project was 
 
 ---
 
@@ -66,7 +66,7 @@ Did you notice any "erosion" or verbosity in the code you worked with? Where wou
 
 ### My Response
 
-[Write your response here]
+Although I never fully finished lab 4 due to some issues that I never was able to resolve I did still get information from it and was able to complete the missions for the final I have both wrote code, and had AI help me write code for difficult parts that I was struggling with. When making code it is better to write it yourself as you will understand it and it might help if you run into issues down the line. However there sometimes that you might not know how to fix an issue and it cause your whole code to break so you turn to AI that can help solve the issue and make adjustments to make your code better. However it is not great to become depending on it for a few reasons like it might slow you down because you have to ask AI a lot, it can make mistakes that might affect your late work or what you are working on now. There should be a balance you should only use AI if it is your only option and you are stuck but make sure you learn from it so instead of a crutch you use it as a tool. I personally have used this way when developing the projects as I wanted to learn and improve what I know not what AI knows.
 
 ---
 
@@ -80,7 +80,7 @@ What did you learn that you could not have learned from using Gemini's API? Be h
 
 ### My Response
 
-[Write your response here]
+Once you have built this AI program even though it is limited and small it shows what you can do and change about how it operates. Even if drifts to nonsense it shows how some changes can make or break the entire process it allows you see how it works and experiment to change it's working for better or worse. I also learned that Gemini's API can be more complex which can lead to many issues some I experienced but it is more designed for a higher up making system like if you were working for a company or a business. There is still much I would need to learn to fully understand it but I have good grasp on the workings of it. This API will change over time especially as time goes on systems like this will continue evolving and becoming more popular for better or worse.
 
 ---
 
@@ -88,14 +88,14 @@ What did you learn that you could not have learned from using Gemini's API? Be h
 
 Before submitting, confirm:
 
-- [ ] All four prompts addressed
-- [ ] Total length is 600–1,000 words
-- [ ] Written in complete prose (no bullet points)
-- [ ] References specific moments from my missions
-- [ ] Connects to earlier labs (especially Lab 2 and Lab 4)
-- [ ] Proofread for clarity and correctness
-- [ ] This file is committed and pushed to GitHub
-- [ ] No secrets or tokens appear anywhere in this file
+- [x] All four prompts addressed
+- [x] Total length is 600–1,000 words
+- [x] Written in complete prose (no bullet points)
+- [x] References specific moments from my missions
+- [x] Connects to earlier labs (especially Lab 2 and Lab 4)
+- [x] Proofread for clarity and correctness
+- [x] This file is committed and pushed to GitHub
+- [x] No secrets or tokens appear anywhere in this file
 
 ---
 
