@@ -2,7 +2,7 @@
 
 **Student Name:** Nicholas Oste
 **GitHub Username:** ostensJCC
-**Repository:** https://github.com/ostensJCC/comp-org
+**Repository:** https://github.com/ostensJCC/ai-programming
 **Semester:** Fall 2026
 
 ---
