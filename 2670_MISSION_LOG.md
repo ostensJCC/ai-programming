@@ -125,25 +125,33 @@ this." It says nothing about how the machine is built.
 **What changed:** The M-12 instruction word shrinks from 12 bits to 8 bits.
 
 **What I expected:**
-[What did you think would happen to your design?]
+I expected critical encoding bottlenecks, requiring either drastically reducing the number of registers to 2–4, limiting the addressable memory, or forcing multi-word/variable-length instructions since 8 bits cannot fit an opcode.
 
 **What actually happened:**
-[Which target programs became harder? Which capabilities no longer fit?]
+Memory direct addressing became impossible in a single instruction. The target program sum_array became significantly harder because array pointer loading and indirect memory access must be split across multiple register operations. Immediate constants in countdown had to shrink to 3 bits, and branching offsets became extremely tight.
 
 **What I changed / interpretation:**
-[What does this tell you about why real machines choose their word size?]
+This demonstrates why real machines choose larger word sizes: a balanced word must accommodate opcodes, multiple register specifiers, and sufficient immediate/address offsets. 8-bit instruction words force severe trade-offs like indirect-only memory access, tiny register files, and complex multi-cycle encoding.
 
 ### Comprehension Questions
 
 1. Why does the ISA deliberately leave out how the hardware works?
+
+   Decoupling architecture from microarchitecture permits hardware innovation, portability, and longevity. It allows the same software to run across diverse hardware implementations without requiring software rewrites.
+   
 2. Can two different instruction sets run on the same physical machine? Explain.
+
+   Yes. This can be achieved via hardware microcode translation, dynamic binary translation / JIT compilation software emulation/interpreters, or multi-core architectures containing distinct execution units.
+   
 3. What is the most demanding capability in the four target programs, and why?
+   
+sum_array it simultaneously demands pointer/indirect memory addressing, array indexing/pointer incrementing, loop counter maintenance.
 
 ---
 
 ## Mission 02 · Choose Your Operand Style
 
-**Date completed:** [Date]
+**Date completed:** 12/16/2026
 
 ### Read First
 
