@@ -1,9 +1,9 @@
  ISA Design Project Mission Log
 
-**Student Name:** [Your Name]
-**GitHub Username:** [your-username]
-**Repository:** https://github.com/your-username/comp-org
-**Semester:** [Semester/Year]
+**Student Name:** Nicholas Oste
+**GitHub Username:** ostensJCC
+**Repository:** https://github.com/ostensJCC/comp-org
+**Semester:** Fall 2026
 
 ---
 
