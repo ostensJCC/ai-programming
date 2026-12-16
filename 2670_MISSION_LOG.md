@@ -251,11 +251,11 @@ immediate/address bits all compete for the same 12 positions.
 
 1. Draw every instruction format your ISA needs. Use a diagram like this
    and fill in real bit ranges:
-Format R:
-11 10  9  8 | 7  6 | 5  4 | 3  2  1  0
-[  opcode   |  rd  |  rs  | unused ]
- (4 bits)  (2 bits)(2 bits)  (4 bits)
-Format I
+Format R:;
+11 10  9  8 | 7  6 | 5  4 | 3  2  1  0;
+[  opcode   |  rd  |  rs  | unused ];
+ (4 bits)  (2 bits)(2 bits)  (4 bits);
+Format I;
 11 10  9  8  | 7  6 | 5  4 | 3  2  1  0
 [   opcode   |  rd  |  rs  | imm4/off4  ]
    (4 bits)  (2 bits)(2 bits)  (4 bits)
