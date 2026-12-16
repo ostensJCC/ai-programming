@@ -79,7 +79,7 @@ choice makes one of them impossible or absurd, it is the wrong choice.
 
 ## Mission 01 · The Contract
 
-**Date completed:** [Date]
+**Date completed:** 12/16/2026
 
 ### Read First
 
