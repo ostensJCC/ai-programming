@@ -180,11 +180,11 @@ instruction size, and hardware complexity all at once.
 3. Write the `max(a, b)` target program as a sequence of instructions in
    your chosen style. Pseudocode is fine, but use your style faithfully.
 
-   MOV r1, a; 
-   MOV r2, b; 
-   CMP r1, r2; 
-   JGE DONE; 
-   MOV r1, r2; 
+   MOV r1, a;  
+   MOV r2, b;  
+   CMP r1, r2;  
+   JGE DONE;  
+   MOV r1, r2;  
    DONE:
    MOV max, r1; 
 
@@ -192,35 +192,51 @@ instruction size, and hardware complexity all at once.
 
 | Operand style I chose | Why |
 |---|---|
-| [style] | [justification referencing the 12-bit budget and target programs] |
+| Two-address (2 operands) | A 12-bit instruction word gives just enough bits to fit a 4-bit opcode and two 3-bit register fields which directly supports the M-12 constraint of 4–8 registers. |
 
 ### Experiment (Constraint Change)
 
 **What changed:** You must now use the **opposite** style (if you chose
 two-address, use three-address; if you chose accumulator, use stack).
 
-**What I expected:**
-[What did you think would get better or worse?]
+**What I expected:** I expected max(a, b) to use roughly the same or slightly fewer instructions because three-address operations avoid overwriting source registers, but each instruction would become much harder to pack into a 12-bit word since naming three registers consumes 9 bits before even accounting for an opcode.
 
 **What actually happened:**
-[Rewrite `max(a, b)` in the new style and compare instruction counts.]
+LW  r1, a;
+LW  r2, b;
+SUB r3, r1, r2; 
+BLT r3, r0, B_MAX; 
+ADD r4, r1, r0; 
+J   DONE; 
+B_MAX:
+ADD r4, r2, r0; 
+DONE:
+SW  r4, max;
 
 **My interpretation:**
-[Which style would win if the instruction word were only 8 bits? Why?]
+If the instruction word were only 8 bits, Accumulator or Stack would win. In an 8-bit budget, naming two or three 3-bit registers takes 6 to 9 bits—leaving zero room for an opcode or immediate/memory address.
 
 ### Comprehension Questions
 
 1. Why do fewer operands mean shorter instructions but more instructions
    per program?
+
+   Each explicit operand in an instruction requires dedicated bits to specify a register or memory address; removing operands (by using an implicit accumulator or stack top) shrinks the bit width of each instruction.
+   
 2. Why do three-address machines usually separate `load/store` from
    arithmetic?
+
+   Naming three operands already consumes a large portion of the instruction word. Memory addresses are much wider than register numbers, so fitting a full memory address alongside two or three registers in a fixed-length instruction is impossible.
+   
 3. Which operand style would make `sum_array` most painful, and why?
+
+   Stack sum_array requires tracking two changing values at once across a loop: the running sum and the current memory pointer/index. Because a stack machine has no named registers to hold those variables side-by-side, every loop iteration requires repeatedly pushing,
 
 ---
 
 ## Mission 03 · The Encoding Budget
 
-**Date completed:** [Date]
+**Date completed:** 12/16/2026
 
 ### Read First
 
@@ -235,15 +251,24 @@ immediate/address bits all compete for the same 12 positions.
 
 1. Draw every instruction format your ISA needs. Use a diagram like this
    and fill in real bit ranges:
-11 10  9  8  7  6  5  4  3  2  1  0
-[ opcode | rd | rs | immediate/address ]
-
+Format R:  
+11 10  9  8 | 7  6 | 5  4 | 3  2  1  0
+[  opcode   |  rd  |  rs  | unused ]
+ (4 bits)  (2 bits)(2 bits)  (4 bits)
+Format I
+11 10  9  8  | 7  6 | 5  4 | 3  2  1  0
+[   opcode   |  rd  |  rs  | imm4/off4  ]
+   (4 bits)  (2 bits)(2 bits)  (4 bits)
+Format J
+11 10  9  8 |  7  6  5  4  3  2  1  0
+[   opcode   |       address8         ]
+   (4 bits)          (8 bits) 
 
 2. Fill in your opcode table. Add rows for every operation in your ISA:
 
 | Mnemonic | Operation | Format | Opcode (binary) | Notes |
-|---|---|---|---|---|
-| | | | | |
+|1|2|3|---|---|
+|1 | 2| 3| | |
 
 3. Answer:
 
