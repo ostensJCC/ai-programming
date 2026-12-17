@@ -791,7 +791,7 @@ sets look the way they do?
 
 ### My Response
 
-[Write here]
+The most important revision is deals with direct memory addresses moving away can have the inside instructions go toward register-indirect addressing paired with multi-format instruction encoding. As for constraint forcing it at least 256 words of addressable memory requires an 8-bit address, while the M-12 instruction word is fixed at 12 bits. Trying to pack an opcode, register specifier(s), and an 8-bit direct memory address into 12 bits creates an immediate bit-budget collision—and even if it barely fit, a hardcoded address cannot step across consecutive array elements inside sum_array. Switching to register-indirect addressin lets a pointer register hold the full address and increment across iterations while keeping each 12-bit instruction compact enough for opcodes, register fields, and small immediates/offsets. And for the tells Us About Real instruction sets Real ISAs look the way they do because architecture design is a series of coupled zero-sum compromises rather than isolated choices.
 
 ### Prompt 2: From Lecture to Design
 
@@ -801,7 +801,7 @@ What did you not know that turned out to matter most?**
 
 ### My Response
 
-[Write here]
+What turned out not to matter as much textbook details like complex CISC addressing modes, deep pipelining/out-of-order hazards, or full subroutine call/stack/link-register conventions didn't drive the M-12 design. None of the four target programs needed nested procedure calls or rich memory-addressing modes, and big-picture microarchitecture ideas stayed in the background when the main bottleneck was simply making instructions fit and run cleanly. What didn't stand out was exact bit-level accounting inside a tight 12-bit instruction word—and how every tiny choice creates a chain reaction across later decisions. Concepts like opcode width, register count, immediate size, and addressing modes often look like separate topics; when designing the M-12, widening a register field or supporting an 8-bit address space immediately squeezed immediates, offsets, or opcodes, and forced real code changes in sum_array and countdown.
 
 ### Prompt 3: The Honest Limitation
 
@@ -811,7 +811,7 @@ cannot reveal?** What would a real construction or simulator expose?
 
 ### My Response
 
-[Write here]
+What could still be wrong on paper the instructions execute cleanly in isolated steps, which hides subtle edge cases, hardware timing bottlenecks, and wiring conflicts. A paper design assumes every opcode, flag update, and bit field will cooperate neatly—even when exact edge cases like two's complement overflow, PC-increment timing during branches, or sign-extension boundaries haven't been stress-tested across hundreds of inputs. For what would a real construction or simulator expose there being Control-signal and decoder bugs hidden conflicts where a single instruction accidentally activates two conflicting datapath lines. Also Timing and critical-path bottlenecks a paper spec treats every instruction as taking one step, whereas real hardware would immediately reveal whether the ALU, register file read, and immediate sign-extension can finish in one clock cycle—or whether LD/ST and BLT/BNE force a much slower clock or multi-cycle state machine. And there being more but those are just some examples.
 
 ---
 
@@ -819,15 +819,15 @@ cannot reveal?** What would a real construction or simulator expose?
 
 Before submitting, confirm:
 
-- [ ] All eight mission sections complete
-- [ ] Every mission has its required tables and diagrams
-- [ ] Every mission has a documented constraint-change experiment
-- [ ] Every mission's comprehension questions are answered in my own words
-- [ ] Mission 08 hand-assembly and hand-execution tables are complete
-- [ ] The Consistency Checklist in Mission 08 is checked
-- [ ] Final reflection is 400–700 words in complete prose
-- [ ] This file is committed and pushed to GitHub
-- [ ] No secrets or tokens appear anywhere in this file
+- [x] All eight mission sections complete
+- [x] Every mission has its required tables and diagrams
+- [x] Every mission has a documented constraint-change experiment
+- [x] Every mission's comprehension questions are answered in my own words
+- [x] Mission 08 hand-assembly and hand-execution tables are complete
+- [x] The Consistency Checklist in Mission 08 is checked
+- [x] Final reflection is 400–700 words in complete prose
+- [x] This file is committed and pushed to GitHub
+- [x] No secrets or tokens appear anywhere in this file
 
 ---
 
